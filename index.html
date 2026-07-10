@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moon Loader</title>
+  <style>
+    /* ============================================
+       Moon Loader — Premium Dark UI v2
+       Roblox Account Manager
+       ============================================ */
+
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+    :root {
+      --bg: rgb(13, 13, 13);
+      --bg2: rgb(18, 18, 18);
+      --bg3: rgb(24, 24, 24);
+      --bg4: rgb(32, 32, 32);
+      --brd: rgba(255,255,255,0.06);
+      --brd2: rgba(255,255,255,0.1);
+      --t1: rgba(255,255,255,0.9);
+      --t2: rgba(255,255,255,0.5);
+      --t3: rgba(255,255,255,0.28);
+      --accent: #a78bfa;
+      --accent2: #c4b5fd;
+      --accent3: #7c3aed;
+      --accent-g: rgba(167,139,250,0.12);
+      --accent-g2: rgba(167,139,250,0.25);
+      --danger: #f87171;
+      --danger-bg: rgba(248,113,113,0.08);
+      --success: #4ade80;
+      --r1: 8px; --r2: 12px; --r3: 16px;
+      --fast: 150ms ease; --norm: 250ms ease; --slow: 400ms ease;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      color: var(--t1);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* FORCE DEFAULT CURSOR EVERYWHERE */
+    *, *::before, *::after, button, input, a, label, [role="button"] {
+      cursor: default !important;
+    }
+    input[type="text"], input[type="password"] {
+      cursor: text !important;
+    }
+
+    html, body { height:100%; overflow:hidden; background:transparent; }
+    body { display:flex; justify-content:center; align-items:center; }
+
+    #app {
+      width: 440px;
+      height: 600px;
+      background: var(--bg);
+      border-radius: var(--r3);
+      border: 1px solid var(--brd);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    #app::before {
+      content:'';position:absolute;inset:0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(167,139,250,0.03) 0%, transparent 55%);
+      pointer-events:none; z-index:0;
+    }
+
+    #particles {
+      position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;
+    }
+
+    /* ===== TITLEBAR ===== */
+    #titlebar {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--brd);
+      border-radius: var(--r3) var(--r3) 0 0;
+      user-select: none;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .titlebar-left { display:flex; align-items:center; gap:7px; }
+    .app-logo { display:flex; align-items:center; animation: logoPulse 3s ease-in-out infinite; }
+    @keyframes logoPulse { 0%,100%{opacity:.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+    .titlebar-title { font-size:11px; font-weight:600; color:var(--t3); letter-spacing:.8px; text-transform:uppercase; }
+    .titlebar-controls { display:flex; gap:2px; }
+
+    .titlebar-btn {
+      width:26px; height:26px; border:none; background:transparent;
+      color:var(--t3); border-radius:6px; display:flex; align-items:center;
+      justify-content:center; transition: all var(--fast);
+    }
+    .titlebar-btn:hover { background:var(--bg4); color:var(--t1); }
+    .titlebar-btn.btn-close:hover { background:var(--danger); color:#fff; }
+
+    /* ===== SCREENS ===== */
+    .screen {
+      flex:1; display:none; flex-direction:column;
+      opacity:0; transform:translateY(8px);
+      transition: opacity var(--slow), transform var(--slow);
+      position: relative; z-index: 1;
+    }
+    .screen.active { display:flex; opacity:1; transform:translateY(0); }
+    .screen.fade-out { opacity:0; transform:translateY(-8px); }
+
+    /* ===== LOGIN ===== */
+    .login-container {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding: 24px 36px; gap:20px;
+    }
+
+    .login-header { text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+
+    .moon-icon-lg { animation: moonFloat 4s ease-in-out infinite; }
+    @keyframes moonFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+    .login-title {
+      font-size:20px; font-weight:800;
+      background: linear-gradient(135deg, var(--accent2), var(--accent), var(--accent3));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; letter-spacing:-0.5px;
+    }
+    .login-sub { font-size:12px; color:var(--t3); }
+
+    #login-form { width:100%; display:flex; flex-direction:column; gap:10px; }
+
+    .input-wrap {
+      position:relative; width:100%;
+    }
+    .input-wrap.sm { margin-bottom: 0; }
+
+    .input-ico {
+      position:absolute; left:12px; top:50%; transform:translateY(-50%);
+      color:var(--t3); pointer-events:none; z-index:2;
+      transition: color var(--norm);
+    }
+
+    .input-wrap input {
+      width:100%; height:42px;
+      background:var(--bg2); border:1px solid var(--brd);
+      border-radius:var(--r1); padding:0 14px 0 38px;
+      font-family:inherit; font-size:12px; color:var(--t1); outline:none;
+      transition: all var(--norm);
+    }
+    .input-wrap.sm input { height:36px; padding-left:12px; font-size:11px; }
+    .input-wrap input::placeholder { color:var(--t3); }
+    .input-wrap input:focus { border-color:var(--accent); background:rgba(167,139,250,0.03); box-shadow:0 0 0 2px var(--accent-g); }
+    .input-wrap:has(input:focus) .input-ico { color:var(--accent); }
+
+    .login-error {
+      display:none; align-items:center; gap:6px;
+      padding:8px 12px; background:var(--danger-bg);
+      border:1px solid rgba(248,113,113,0.15); border-radius:var(--r1);
+      color:var(--danger); font-size:11px;
+      animation: shakeErr .4s ease;
+    }
+    .login-error.show { display:flex; }
+    @keyframes shakeErr { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+
+    /* Buttons */
+    .btn-primary {
+      width:100%; height:42px; border:none; border-radius:var(--r1);
+      background:linear-gradient(135deg, var(--accent), var(--accent3));
+      color:#fff; font-family:inherit; font-size:13px; font-weight:600;
+      position:relative; overflow:hidden;
+      transition: all var(--norm);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .btn-primary.sm { height:34px; font-size:12px; margin-top:4px; }
+    .btn-primary::before {
+      content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+      transition:left .5s ease;
+    }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow:0 0 20px rgba(167,139,250,0.2), 0 4px 12px rgba(124,58,237,0.3); }
+    .btn-primary:hover::before { left:100%; }
+    .btn-primary:active { transform:translateY(0); }
+    .btn-primary.loading .btn-label { opacity:0; }
+    .btn-primary.loading .btn-spinner { opacity:1; }
+
+    .btn-label { transition: opacity var(--fast); }
+    .btn-spinner { position:absolute; opacity:0; transition:opacity var(--fast); }
+    .spinner { width:18px;height:18px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    .btn-sm {
+      display:flex; align-items:center; gap:5px;
+      padding:6px 12px; border:none;
+      background:var(--accent-g); color:var(--accent);
+      border-radius:var(--r1); font-family:inherit;
+      font-size:11px; font-weight:600;
+      transition:all var(--fast);
+    }
+    .btn-sm:hover { background:var(--accent-g2); }
+    .btn-sm.danger { background:var(--danger-bg); color:var(--danger); }
+    .btn-sm.danger:hover { background:rgba(248,113,113,0.15); }
+
+    .btn-ghost-sm {
+      padding:4px 10px; border:none; background:transparent;
+      color:var(--t3); border-radius:var(--r1);
+      font-family:inherit; font-size:11px; font-weight:500;
+      transition:all var(--fast);
+    }
+    .btn-ghost-sm:hover { color:var(--t1); background:var(--bg4); }
+
+    .login-foot { display:flex; align-items:center; justify-content:center; }
+    .ver-badge { padding:3px 8px; background:var(--bg3); border-radius:20px; font-size:10px; color:var(--t3); font-weight:500; letter-spacing:.5px; }
+
+    /* ===== TAB BAR ===== */
+    .tab-bar {
+      display:flex; gap:2px; padding:8px 16px 0; position:relative; z-index:1;
+      border-bottom:1px solid var(--brd); flex-shrink:0;
+    }
+
+    .tab {
+      display:flex; align-items:center; gap:6px;
+      padding:10px 18px; border:none; background:transparent;
+      color:var(--t3); font-family:inherit; font-size:12px; font-weight:500;
+      border-bottom:2px solid transparent;
+      transition:all var(--norm); position:relative;
+      margin-bottom:-1px;
+    }
+    .tab:hover { color:var(--t2); }
+    .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+    .tab.active svg { color:var(--accent); }
+
+    /* ===== TAB CONTENT ===== */
+    .tab-content {
+      display:none; flex-direction:column; flex:1;
+      overflow-y:auto; padding:16px;
+      animation: fadeTab .3s ease;
+    }
+    .tab-content.active { display:flex; }
+    @keyframes fadeTab { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+    .tab-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .tab-title { font-size:15px; font-weight:700; color:var(--t1); letter-spacing:-0.3px; }
+    .tab-desc { font-size:11px; color:var(--t3); margin-top:2px; }
+
+    /* ===== ADD FORM ===== */
+    .add-form {
+      background:var(--bg2); border:1px solid var(--brd);
+      border-radius:var(--r2); padding:14px;
+      display:flex; flex-direction:column; gap:8px;
+      margin-bottom:12px; animation: slideDown .3s ease;
+    }
+    .add-form.hidden { display:none; }
+    .add-form-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .add-form-title { font-size:12px; font-weight:600; color:var(--t2); }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-8px);max-height:0} to{opacity:1;transform:translateY(0);max-height:300px} }
+
+    /* ===== ACCOUNTS LIST ===== */
+    .accounts-list {
+      display:flex; flex-direction:column; gap:6px; flex:1;
+    }
+
+    .empty-state {
+      flex:1; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:8px;
+      padding:30px;
+    }
+    .empty-state p { font-size:13px; color:var(--t3); font-weight:500; }
+    .empty-state span { font-size:11px; color:var(--t3); opacity:.6; }
+
+    /* Account Card */
+    .account-card {
+      display:flex; align-items:center; gap:12px;
+      background:var(--bg2); border:1px solid var(--brd);
+      border-radius:var(--r2); padding:12px 14px;
+      transition:all var(--norm);
+      animation: cardIn .3s ease both;
+    }
+    .account-card:hover { border-color:var(--brd2); background:var(--bg3); }
+
+    .account-avatar {
+      width:36px; height:36px; border-radius:50%;
+      background:linear-gradient(135deg, var(--accent-g2), var(--accent-g));
+      border:1px solid rgba(167,139,250,0.15);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--accent); font-weight:700; font-size:14px;
+      flex-shrink:0;
+    }
+
+    .account-info { flex:1; min-width:0; }
+    .account-name { font-size:13px; font-weight:600; color:var(--t1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .account-note { font-size:10px; color:var(--t3); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .account-actions { display:flex; gap:4px; flex-shrink:0; }
+
+    .btn-icon {
+      width:30px; height:30px; border:none;
+      background:transparent; color:var(--t3);
+      border-radius:6px; display:flex;
+      align-items:center; justify-content:center;
+      transition:all var(--fast);
+    }
+    .btn-icon:hover { background:var(--bg4); color:var(--t1); }
+    .btn-icon.launch:hover { background:var(--accent-g); color:var(--accent); }
+    .btn-icon.remove:hover { background:var(--danger-bg); color:var(--danger); }
+
+    @keyframes cardIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+    /* ===== SETTINGS ===== */
+    .settings-list { display:flex; flex-direction:column; gap:2px; }
+
+    .setting-group { padding:10px 0 4px; }
+    .setting-group-label { font-size:10px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:1px; }
+
+    .setting-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 14px; border-radius:var(--r1);
+      transition:background var(--fast);
+    }
+    .setting-item:hover { background:var(--bg2); }
+
+    .setting-info { display:flex; flex-direction:column; gap:1px; }
+    .setting-name { font-size:12px; font-weight:500; color:var(--t1); }
+    .setting-desc { font-size:10px; color:var(--t3); }
+
+    /* Toggle Switch */
+    .toggle { position:relative; width:38px; height:20px; }
+    .toggle input { opacity:0; width:0; height:0; position:absolute; }
+    .toggle-slider {
+      position:absolute; inset:0;
+      background:var(--bg4); border:1px solid var(--brd);
+      border-radius:20px; transition:all var(--norm);
+    }
+    .toggle-slider::before {
+      content:''; position:absolute;
+      width:14px; height:14px; left:3px; top:50%; transform:translateY(-50%);
+      background:var(--t3); border-radius:50%;
+      transition:all var(--norm);
+    }
+    .toggle input:checked + .toggle-slider {
+      background:var(--accent3); border-color:var(--accent);
+    }
+    .toggle input:checked + .toggle-slider::before {
+      left:19px; background:#fff;
+    }
+
+    /* ===== FOOTER ===== */
+    .main-footer {
+      display:flex; align-items:center; justify-content:center; gap:5px;
+      padding:8px; font-size:10px; color:var(--t3); opacity:.4;
+      border-top:1px solid var(--brd); flex-shrink:0;
+    }
+    .footer-dot { width:3px; height:3px; border-radius:50%; background:var(--accent); opacity:.5; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width:3px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:var(--t3); }
+
+    ::selection { background:var(--accent-g2); color:var(--t1); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Custom Titlebar -->
+    <div id="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
+        <div class="app-logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="url(#mg)" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="12" r="5" fill="url(#mg)" opacity="0.7"/>
+            <circle cx="12" cy="12" r="2" fill="#c4b5fd"/>
+            <defs>
+              <linearGradient id="mg" x1="0" y1="0" x2="24" y2="24">
+                <stop offset="0%" stop-color="#a78bfa"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="titlebar-title" data-tauri-drag-region>Moon Loader</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-minimize" class="titlebar-btn" title="Minimize">
+          <svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-maximize" class="titlebar-btn" title="Maximize">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        </button>
+        <button id="btn-close" class="titlebar-btn btn-close" title="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="8" y1="2" x2="2" y2="8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="screen-login" class="screen active">
+      <div class="login-container">
+        <div class="login-header">
+          <div class="moon-icon-lg">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <circle cx="28" cy="28" r="24" stroke="url(#mlg)" stroke-width="1.5" fill="none" opacity="0.2">
+                <animateTransform attributeName="transform" type="rotate" from="0 28 28" to="360 28 28" dur="20s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="28" cy="28" r="16" stroke="url(#mlg)" stroke-width="1.5" fill="none" opacity="0.4">
+                <animateTransform attributeName="transform" type="rotate" from="360 28 28" to="0 28 28" dur="15s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="28" cy="28" r="9" fill="url(#mlg)" opacity="0.6"/>
+              <circle cx="28" cy="28" r="4" fill="#c4b5fd"/>
+              <circle cx="28" cy="4" r="2" fill="#a78bfa" opacity="0.6">
+                <animateTransform attributeName="transform" type="rotate" from="0 28 28" to="360 28 28" dur="6s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="52" cy="28" r="1.5" fill="#7c3aed" opacity="0.5">
+                <animateTransform attributeName="transform" type="rotate" from="120 28 28" to="480 28 28" dur="8s" repeatCount="indefinite"/>
+              </circle>
+              <defs>
+                <linearGradient id="mlg" x1="0" y1="0" x2="56" y2="56">
+                  <stop offset="0%" stop-color="#c4b5fd"/>
+                  <stop offset="100%" stop-color="#7c3aed"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="login-title">Moon Loader</h1>
+          <p class="login-sub">Sign in to continue</p>
+        </div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="input-wrap">
+            <svg class="input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="input-user" placeholder="Username" required />
+          </div>
+          <div class="input-wrap">
+            <svg class="input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="input-pass" placeholder="Password" required />
+          </div>
+          <div class="login-error" id="login-error">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span id="error-text">Invalid credentials</span>
+          </div>
+          <button type="submit" id="btn-login" class="btn-primary">
+            <span class="btn-label">Sign In</span>
+            <div class="btn-spinner"><div class="spinner"></div></div>
+          </button>
+        </form>
+        <div class="login-foot"><span class="ver-badge">v1.0.0</span></div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN SCREEN ==================== -->
+    <div id="screen-main" class="screen">
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <button class="tab active" data-tab="accounts">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Accounts</span>
+        </button>
+        <button class="tab" data-tab="settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <div class="tab-indicator"></div>
+      </div>
+
+      <!-- Accounts Tab -->
+      <div class="tab-content active" id="tab-accounts">
+        <div class="tab-header">
+          <div>
+            <h2 class="tab-title">Roblox Accounts</h2>
+            <p class="tab-desc">Manage and launch your accounts</p>
+          </div>
+          <button id="btn-add-account" class="btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <!-- Add Account Form (hidden) -->
+        <div id="add-form" class="add-form hidden">
+          <div class="add-form-header">
+            <span class="add-form-title">New Account</span>
+            <button id="btn-cancel-add" class="btn-ghost-sm">Cancel</button>
+          </div>
+          <div class="input-wrap sm">
+            <input type="text" id="add-username" placeholder="Roblox username" />
+          </div>
+          <div class="input-wrap sm">
+            <input type="text" id="add-cookie" placeholder="Cookie (.ROBLOSECURITY)" />
+          </div>
+          <div class="input-wrap sm">
+            <input type="text" id="add-note" placeholder="Note (optional)" />
+          </div>
+          <button id="btn-save-account" class="btn-primary sm">Save Account</button>
+        </div>
+
+        <!-- Accounts List -->
+        <div id="accounts-list" class="accounts-list">
+          <div class="empty-state" id="empty-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>
+            </svg>
+            <p>No accounts yet</p>
+            <span>Click "Add" to get started</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="tab-content" id="tab-settings">
+        <div class="tab-header">
+          <div>
+            <h2 class="tab-title">Settings</h2>
+            <p class="tab-desc">Configure your preferences</p>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-group">
+            <span class="setting-group-label">General</span>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Auto Launch</span>
+              <span class="setting-desc">Launch accounts on startup</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="set-autolaunch" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Multi Instance</span>
+              <span class="setting-desc">Allow multiple Roblox instances</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="set-multi" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Close to Tray</span>
+              <span class="setting-desc">Minimize to tray when closed</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="set-tray" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-group-label">Appearance</span>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Animations</span>
+              <span class="setting-desc">Enable UI animations</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="set-anim" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Particle Effects</span>
+              <span class="setting-desc">Background particles</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="set-particles" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group">
+            <span class="setting-group-label">Account</span>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">Logged in as</span>
+              <span class="setting-desc" id="settings-user">jacinto</span>
+            </div>
+            <button id="btn-logout" class="btn-sm danger">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="main-footer">
+        <span class="footer-dot"></span>
+        <span>Moon Loader v1.0.0</span>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="particles"></canvas>
+  <script>
+    // ============================================
+    // Moon Loader — Roblox Account Manager (all in one)
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // ===== TAURI WINDOW CONTROLS (stub for web) =====
+      let appWindow = null;
+
+      document.getElementById('btn-minimize').addEventListener('click', () => {
+        if (appWindow && typeof appWindow.minimize === 'function') appWindow.minimize();
+        else console.log('minimize');
+      });
+
+      document.getElementById('btn-maximize').addEventListener('click', async () => {
+        if (!appWindow) return;
+        if (typeof appWindow.isMaximized === 'function' && typeof appWindow.unmaximize === 'function') {
+          const max = await appWindow.isMaximized();
+          max ? appWindow.unmaximize() : appWindow.maximize();
+        } else {
+          console.log('toggle maximize');
+        }
+      });
+
+      document.getElementById('btn-close').addEventListener('click', () => {
+        if (appWindow && typeof appWindow.close === 'function') appWindow.close();
+        else console.log('close');
+      });
+
+      // ===== SCREEN TRANSITIONS =====
+      function switchScreen(fromId, toId) {
+        const from = document.getElementById(fromId);
+        const to = document.getElementById(toId);
+        from.classList.add('fade-out');
+        setTimeout(() => {
+          from.classList.remove('active', 'fade-out');
+          to.style.display = 'flex';
+          to.offsetHeight; // force reflow
+          to.classList.add('active');
+        }, 300);
+      }
+
+      // ===== LOGIN =====
+      const VALID_USER = 'jacinto';
+      const VALID_PASS = 'jacinto123';
+
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const errorText = document.getElementById('error-text');
+      const btnLogin = document.getElementById('btn-login');
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('input-user').value.trim();
+        const pass = document.getElementById('input-pass').value.trim();
+
+        loginError.classList.remove('show');
+
+        if (!user || !pass) {
+          errorText.textContent = 'Fill in all fields';
+          loginError.classList.add('show');
+          return;
+        }
+
+        btnLogin.classList.add('loading');
+        btnLogin.disabled = true;
+
+        setTimeout(() => {
+          if (user === VALID_USER && pass === VALID_PASS) {
+            document.getElementById('settings-user').textContent = user;
+            switchScreen('screen-login', 'screen-main');
+          } else {
+            errorText.textContent = 'Invalid credentials';
+            loginError.classList.add('show');
+          }
+          btnLogin.classList.remove('loading');
+          btnLogin.disabled = false;
+        }, 1000);
+      });
+
+      // ===== LOGOUT =====
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        document.getElementById('input-user').value = '';
+        document.getElementById('input-pass').value = '';
+        loginError.classList.remove('show');
+        switchScreen('screen-main', 'screen-login');
+      });
+
+      // ===== TABS =====
+      const tabs = document.querySelectorAll('.tab');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          tabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          tabContents.forEach(tc => tc.classList.remove('active'));
+          document.getElementById('tab-' + target).classList.add('active');
+        });
+      });
+
+      // ===== ACCOUNTS MANAGER =====
+      let accounts = [];
+      const accountsList = document.getElementById('accounts-list');
+      const emptyState = document.getElementById('empty-state');
+      const addForm = document.getElementById('add-form');
+
+      document.getElementById('btn-add-account').addEventListener('click', () => {
+        addForm.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-add').addEventListener('click', () => {
+        addForm.classList.add('hidden');
+        clearAddForm();
+      });
+
+      document.getElementById('btn-save-account').addEventListener('click', () => {
+        const username = document.getElementById('add-username').value.trim();
+        const cookie = document.getElementById('add-cookie').value.trim();
+        const note = document.getElementById('add-note').value.trim();
+
+        if (!username) return;
+
+        accounts.push({
+          id: Date.now(),
+          username,
+          cookie,
+          note: note || 'No note',
+          status: 'idle'
+        });
+
+        renderAccounts();
+        addForm.classList.add('hidden');
+        clearAddForm();
+        saveAccounts();
+      });
+
+      function clearAddForm() {
+        document.getElementById('add-username').value = '';
+        document.getElementById('add-cookie').value = '';
+        document.getElementById('add-note').value = '';
+      }
+
+      function renderAccounts() {
+        // Remove old cards
+        accountsList.querySelectorAll('.account-card').forEach(c => c.remove());
+
+        if (accounts.length === 0) {
+          emptyState.style.display = 'flex';
+          return;
+        }
+        emptyState.style.display = 'none';
+
+        accounts.forEach((acc, idx) => {
+          const card = document.createElement('div');
+          card.className = 'account-card';
+          card.style.animationDelay = (idx * 0.05) + 's';
+
+          const initial = acc.username.charAt(0).toUpperCase();
+
+          card.innerHTML = `
+            <div class="account-avatar">${initial}</div>
+            <div class="account-info">
+              <div class="account-name">${escapeHtml(acc.username)}</div>
+              <div class="account-note">${escapeHtml(acc.note)}</div>
+            </div>
+            <div class="account-actions">
+              <button class="btn-icon launch" title="Launch" data-id="${acc.id}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+              <button class="btn-icon remove" title="Remove" data-id="${acc.id}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          `;
+
+          // Launch handler
+          card.querySelector('.launch').addEventListener('click', () => {
+            const btn = card.querySelector('.launch');
+            btn.style.color = 'var(--success)';
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+            setTimeout(() => {
+              btn.style.color = '';
+              btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+            }, 2000);
+            console.log('Launching account:', acc.username);
+          });
+
+          // Remove handler
+          card.querySelector('.remove').addEventListener('click', () => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(10px)';
+            card.style.transition = 'all 0.2s ease';
+            setTimeout(() => {
+              accounts = accounts.filter(a => a.id !== acc.id);
+              renderAccounts();
+              saveAccounts();
+            }, 200);
+          });
+
+          accountsList.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // ===== LOCAL STORAGE =====
+      function saveAccounts() {
+        try {
+          localStorage.setItem('moon_accounts', JSON.stringify(accounts));
+        } catch (e) {}
+      }
+
+      function loadAccounts() {
+        try {
+          const data = localStorage.getItem('moon_accounts');
+          if (data) {
+            accounts = JSON.parse(data);
+            renderAccounts();
+          }
+        } catch (e) {}
+      }
+
+      loadAccounts();
+
+      // ===== SETTINGS: PARTICLES TOGGLE =====
+      const particleCheckbox = document.getElementById('set-particles');
+      particleCheckbox.addEventListener('change', () => {
+        const canvas = document.getElementById('particles');
+        canvas.style.display = particleCheckbox.checked ? 'block' : 'none';
+      });
+
+      // ===== PARTICLES =====
+      function initParticles() {
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        const particles = [];
+        const COUNT = 35;
+
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+
+        function create() {
+          return {
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+            r: Math.random() * 1.2 + 0.4,
+            o: Math.random() * 0.25 + 0.05,
+            hue: Math.random() * 30 + 255
+          };
+        }
+
+        resize();
+        for (let i = 0; i < COUNT; i++) particles.push(create());
+
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+            if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `hsla(${p.hue},70%,70%,${p.o})`;
+            ctx.fill();
+          });
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const dx = particles[i].x - particles[j].x;
+              const dy = particles[i].y - particles[j].y;
+              const d = Math.sqrt(dx * dx + dy * dy);
+              if (d < 100) {
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.strokeStyle = `hsla(270,60%,60%,${0.04 * (1 - d / 100)})`;
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              }
+            }
+          }
+          requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        draw();
+      }
+
+      initParticles();
+    });
+  </script>
+</body>
+</html>
